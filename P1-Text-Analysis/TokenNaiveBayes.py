@@ -11,8 +11,9 @@ class TokenNaiveBayes:
 
     def __init__(self, filenameLeft, filenameRight, priorLeft = 0.50):
         if priorLeft <= 0.0 or 1.0 <= priorLeft:
-            raise Exception("TokenNaiveBayes.py:Probability must be between 0 \
-and 1.")
+            raise Exception(
+                "TokenNaiveBayes.py:Probability must be between 0 and 1."
+            )
         self._priorLeft = priorLeft
         self._counterLeft = TokenUnigramCounter(filenameLeft)
         self._counterRight = TokenUnigramCounter(filenameRight)

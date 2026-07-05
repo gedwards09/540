@@ -6,7 +6,8 @@ class TokenUnigramCounter(AbstractTokenCounter):
 
     # Override
     def _initCounters(self):
-        self._tokenCounts = self._initTokenCounts()
+        szLanguage = TokenAlphabet.GetLanguageSize()
+        self._tokenCounts = self._initTokenCounts(szLanguage)
 
     def _initTokenCounts(self, length):
         return [0 for _ in range(length)]
@@ -19,9 +20,11 @@ class TokenUnigramCounter(AbstractTokenCounter):
             self._doCountToken(text, idx)
 
     def _doCountToken(self, text, idx):
+        if idx <= 0:
+            return
+        
         tokenID = TokenAlphabet.GetTokenIndex(text[idx])
         self._tokenCounts[tokenID] += 1
-
 
     # Override
     def _calculateCumulativeProbs(self):

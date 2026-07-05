@@ -12,53 +12,59 @@ class TokenTrigramModelCounter(TokenUnigramCounter):
 
     # Override
     def _initCounters(self):
+        super()._initCounters()
+
         szLanguage = TokenAlphabet.GetLanguageSize()
-        self._unigramCounts = self._initTokenCounts(szLanguage)
-        self._bigramTransitionCounts = [self._initTokenCounts(szLanguage)\
-                for _ in range(szLanguage)]
-        self._bigramCounts = self._initTokenCounts(szLanguage**2)
-        self._trigramTransitionCounts = [self._initTokenCounts(szLanguage)\
-                for _ in range(szLanguage**2)]
+        self._bigramTransitionCounts = [
+            self._initTokenCounts(szLanguage) for _ in range(szLanguage)
+        ]
+        self._bigramCounts = self._initTokenCounts(szLanguage ** 2)
+        self._trigramTransitionCounts = [
+            self._initTokenCounts(szLanguage) for _ in range(szLanguage ** 2)
+        ]
 
     # Override
     def _doCountToken(self, text, idx):
-        curIdx = TokenAlphabet.GetTokenIndex(text[idx])
-        self._unigramCounts[curIdx] += 1
+        super()._doCountToken(text, idx)
+
         if idx <= 0:
             return
+        
+        curIdx = TokenAlphabet.GetTokenIndex(text[idx])
         prevIdx = TokenAlphabet.GetTokenIndex(text[idx-1])
         self._bigramTransitionCounts[prevIdx][curIdx] += 1
+
         if idx <= 1:
              return
+        
         bigramIdx = TokenAlphabet.GetBigramIndex(text[(idx-2):idx])
         self._trigramTransitionCounts[bigramIdx][curIdx] += 1
 
 
     # Override
     def _calculateCumulativeProbs(self):
-        self._unigramCumulativeProbs = self._calculateUnigramCumulativeProbs()
+        super()._calculateCumulativeProbs()
+
         self._bigramCumulativeTransitionProbs =\
                 self._calculateBigramCumulativeTransitionProbs()
         self._bigramNormalizedCumulativeTransitionProbs =\
-                self._calculateBigramCumulativeTransitionProbs(\
-                    smoothing=TokenTrigramModelCounter.s_smoothingConstant)
+                self._calculateBigramCumulativeTransitionProbs(
+                    smoothing=TokenTrigramModelCounter.s_smoothingConstant
+                )
         self._trigramCumulativeTransitionProbs =\
                 self._calculateTrigramCumulativeTransitionProbs()
-    
-    def _calculateUnigramCumulativeProbs(self):
-        return TokenProbabilityArray.\
-                CalculateCumulativeProbsFromCounts(\
-                    self._unigramCounts)
     
     def _calculateBigramCumulativeTransitionProbs(self, smoothing=0):
         szLanguage = TokenAlphabet.GetLanguageSize()
         cumulativeProbs = [None for _ in range(szLanguage)]
         for charIdx in range(szLanguage):
-            counts = [count + smoothing\
-                    for count in self._bigramTransitionCounts[charIdx]]
+            counts = [
+                count + smoothing for count in self._bigramTransitionCounts[charIdx]
+            ]
             cumulativeProbs[charIdx] = TokenProbabilityArray.\
-                    CalculateCumulativeProbsFromCounts(\
-                        counts)
+                    CalculateCumulativeProbsFromCounts(
+                        counts
+                    )
         return cumulativeProbs
     
     def _calculateTrigramCumulativeTransitionProbs(self):
@@ -72,16 +78,11 @@ class TokenTrigramModelCounter(TokenUnigramCounter):
 
     # Override
     def _calculateProbs(self):
-        self._unigramProbs = self._calculateUnigramProbs()
+        super()._calculateProbs()
         self._bigramTransitionProbs = self._calculateBigramTransitionProbs()
         self._bigramNormalizedTransitionProbs =\
                 self._calculateBigramNormalizedTransitionProbs()
         self._trigramTransitionProbs = self._calculateTrigramTransitionProbs()
-
-    def _calculateUnigramProbs(self):
-        cumulativeProbs = self._unigramCumulativeProbs
-        return TokenProbabilityArray\
-                .CalculateProbsFromCumulativeProbs(cumulativeProbs)
 
     def _calculateBigramTransitionProbs(self):
         cumulativeProbs = self._bigramCumulativeTransitionProbs
